@@ -5,6 +5,9 @@ Request : {"url": "...", "query": "..."}\n
 Response: {"answer": "...", "citations": [...], "confidence": 0.9}\n
 """
 import json, os, re, socketserver, time, unicodedata
+
+with open("/tmp/agent.pid", "w") as _f:   # lets app.py tell "still loading" from "not running"
+    _f.write(str(os.getpid()))
 from urllib.parse import quote, urljoin, urlparse
 
 import httpx

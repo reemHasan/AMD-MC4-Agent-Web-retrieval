@@ -33,7 +33,7 @@ An AI agent that takes a natural-language question, navigates websites, and retu
                                   │    no  → follow next_url or abstain        │
                                   └────────────────────────────────────────────┘
                                                        │
-                              /app/output/<query-id>_output.json
+                              /app/output/<find-id>_output.json
 ```
 
 ### Files
@@ -50,20 +50,22 @@ An AI agent that takes a natural-language question, navigates websites, and retu
 ## Usage
 
 ```bash
-python3 /app/app.py [--url <START_URL>] --query-id <ID> --query "<question>"
+python3 /app/app.py --find-id <ID> --description "<question>" [--url <START_URL>]
 ```
 
-Writes `/app/output/<ID>_output.json`:
+Always writes `/app/output/<ID>_output.json` with exactly two fields:
 
 ```json
-{"answer": "£51.77", "citations": ["https://books.toscrape.com"], "confidence": 0.9}
+{"answer": "£51.77", "source_urls": ["https://books.toscrape.com"]}
 ```
 
-If the answer is not found:
+If the answer is not found (or anything goes wrong):
 
 ```json
-{"answer": "", "citations": []}
+{"answer": "", "source_urls": []}
 ```
+
+`app.py` also accepts `--query-id` / `--query` as aliases and ignores unknown arguments. If no server is running when it is called (for example the container was started with this command instead of the default `CMD`), it starts `server.py` itself and waits for the model to load. Timing knobs: `AGENT_STARTUP_WAIT` (default 150 s) and `AGENT_QUESTION_TIMEOUT` (default 45 s).
 
 ### Build and run
 
@@ -75,8 +77,8 @@ docker build -t web-agent .
 docker run -d --name agent --device=/dev/kfd --device=/dev/dri --group-add video --ipc=host --shm-size 16G web-agent
 
 docker exec agent head -n 6 /tmp/server.log        # wait for "ready"
-docker exec agent python3 /app/app.py --url https://books.toscrape.com \
-  --query-id t1 --query "What is the price of A Light in the Attic?"
+docker exec agent python3 /app/app.py --find-id t1 --url https://books.toscrape.com \
+  --description "What is the price of A Light in the Attic?"
 docker exec agent cat /app/output/t1_output.json
 ```
 
